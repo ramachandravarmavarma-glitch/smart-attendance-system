@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Teachers | Smart Attendance</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<aside class="sidebar">
+
+    <!-- BRAND -->
+    <div class="brand">
+
+        <div class="logo">
+            SA
+        </div>
+
+        <div class="brand-text">
+            <h2>Smart Attendance</h2>
+            <span>Admin Panel</span>
+        </div>
+
+    </div>
+
+
+    <!-- NAVIGATION -->
+    <nav class="sidebar-nav">
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('students') }}"
+           class="{% if request.endpoint in ['students', 'add_student'] %}active{% endif %}">
+            Students
+        </a>
+
+        <a href="{{ url_for('teachers') }}"
+           class="{% if request.endpoint in ['teachers', 'add_teacher'] %}active{% endif %}">
+            Teachers
+        </a>
+
+        <a href="{{ url_for('courses') }}"
+           class="{% if request.endpoint == 'courses' %}active{% endif %}">
+            Courses
+        </a>
+
+        <a href="{{ url_for('schedule') }}"
+           class="{% if request.endpoint == 'schedule' %}active{% endif %}">
+            Timetable
+        </a>
+
+        <a href="{{ url_for('attendance_history') }}"
+           class="{% if request.endpoint == 'attendance_history' %}active{% endif %}">
+            Attendance
+        </a>
+
+    </nav>
+
+
+    <!-- LOGOUT -->
+    <a href="{{ url_for('admin_logout') }}"
+       class="logout-link">
+        Logout
+    </a>
+
+</aside>
+
+    <main class="main">
+
+        <header>
+
+            <div>
+
+                <h1>Teachers</h1>
+
+                <p>
+                    Manage teacher accounts
+                </p>
+
+            </div>
+
+            <a href="{{ url_for('add_teacher') }}"
+               class="top-button">
+                + Add Teacher
+            </a>
+
+        </header>
+
+
+        <section class="content-card">
+
+            <div class="table-header">
+
+                <h2>Teacher Registry</h2>
+
+                <input
+                    type="text"
+                    id="teacherSearch"
+                    placeholder="Search teacher..."
+                    onkeyup="searchTeachers()"
+                >
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table id="teacherTable">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Teacher ID</th>
+
+                            <th>Name</th>
+
+                            <th>Username</th>
+
+                            <th>Registered</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    {% for teacher in teachers %}
+
+                        <tr>
+
+                            <td>
+                                {{ teacher["teacher_id"] }}
+                            </td>
+
+                            <td>
+                                {{ teacher["name"] }}
+                            </td>
+
+                            <td>
+                                {{ teacher["username"] }}
+                            </td>
+
+                            <td>
+                                {{ teacher["created_at"] }}
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+
+                            <td colspan="4"
+                                class="empty">
+
+                                No teachers registered yet.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script>
+
+function searchTeachers() {
+
+    const input =
+        document
+        .getElementById("teacherSearch")
+        .value
+        .toLowerCase();
+
+    const rows =
+        document
+        .querySelectorAll("#teacherTable tbody tr");
+
+    rows.forEach(row => {
+
+        row.style.display =
+            row.innerText
+            .toLowerCase()
+            .includes(input)
+            ? ""
+            : "none";
+
+    });
+
+}
+
+</script>
+
+</body>
+
+</html>

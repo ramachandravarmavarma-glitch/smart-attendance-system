@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Classes | Smart Attendance</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .day-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #1e293b;
+            color: #94a3b8;
+            border: 1px solid #334155;
+        }
+
+        .day-badge.today {
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            border-color: rgba(34, 197, 94, 0.3);
+        }
+
+        .section-title {
+            margin: 35px 0 18px;
+            font-size: 20px;
+            color: #f1f5f9;
+        }
+
+        .section-title:first-of-type {
+            margin-top: 20px;
+        }
+
+        .disabled-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 0 15px;
+            border-radius: 8px;
+            background: #1e293b;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            border: 1px solid #334155;
+            cursor: default;
+        }
+
+        .course-card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .course-mini-card {
+            background: #111827;
+            border: 1px solid #243047;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .course-mini-card h3 {
+            font-size: 17px;
+            color: #f8fafc;
+            margin: 6px 0 12px;
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="dashboard-container">
+
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="logo">
+                SA
+            </div>
+
+            <div class="brand-text">
+
+                <h2>Smart Attendance</h2>
+
+                <span>Teacher Panel</span>
+
+            </div>
+
+        </div>
+
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('teacher_dashboard') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('teacher_classes') }}"
+               class="active">
+                My Classes
+            </a>
+
+        </nav>
+
+
+        <a href="{{ url_for('teacher_logout') }}"
+           class="logout-link">
+            Logout
+        </a>
+
+    </aside>
+
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+
+        <!-- HEADER -->
+
+        <div class="page-header">
+
+            <div>
+
+                <h1>
+                    My Classes
+                </h1>
+
+                <p>
+                    All your assigned courses and weekly class schedules.
+                </p>
+
+            </div>
+
+
+            <div class="admin-badge">
+
+                👨‍🏫 {{ teacher_name }}
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ASSIGNED COURSES SECTION -->
+
+        <h2 class="section-title">
+            📚 Assigned Courses
+        </h2>
+
+        {% if assigned_courses %}
+
+        <div class="course-card-grid">
+
+            {% for course in assigned_courses %}
+
+            <div class="course-mini-card">
+
+                <span class="course-code">
+                    {{ course.course_code }}
+                </span>
+
+                <h3>
+                    {{ course.course_name }}
+                </h3>
+
+                <div class="class-details" style="padding: 0;">
+
+                    <div>
+                        🎓 {{ course.year }}
+                    </div>
+
+                    <div>
+                        📚 {{ course.semester }}
+                    </div>
+
+                    <div>
+                        🏫 {{ course.branch }}
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="content-card teacher-empty" style="padding: 35px 20px; margin-bottom: 25px;">
+
+            <p>
+                No courses currently assigned. Please contact the administrator.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+
+
+        <!-- WEEKLY SCHEDULE SECTION -->
+
+        <h2 class="section-title">
+            🗓️ Weekly Class Timetable
+        </h2>
+
+        {% if schedules %}
+
+        <div class="teacher-class-grid">
+
+            {% for class in schedules %}
+
+            <div class="teacher-class-card">
+
+
+                <div class="class-card-top">
+
+                    <div>
+
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+
+                            <span class="course-code" style="margin-bottom: 0;">
+                                {{ class.course_code }}
+                            </span>
+
+                            {% if class.day == today %}
+                            <span class="day-badge today">
+                                🟢 Today ({{ class.day }})
+                            </span>
+                            {% else %}
+                            <span class="day-badge">
+                                📅 {{ class.day }}
+                            </span>
+                            {% endif %}
+
+                        </div>
+
+                        <h2>
+                            {{ class.course_name }}
+                        </h2>
+
+                    </div>
+
+                    <span class="class-time">
+                        {{ class.start_time }} - {{ class.end_time }}
+                    </span>
+
+                </div>
+
+
+
+                <div class="class-details">
+
+                    <div>
+                        🎓 {{ class.year }}
+                    </div>
+
+                    <div>
+                        📚 {{ class.semester }}
+                    </div>
+
+                    <div>
+                        🏫 {{ class.branch }}
+                    </div>
+
+                </div>
+
+
+
+                <div class="class-footer">
+
+                    <div>
+
+                        <span class="window-label">
+                            Attendance Window
+                        </span>
+
+                        <strong>
+                            Last {{ class.attendance_window }} minutes
+                        </strong>
+
+                    </div>
+
+                    {% if class.day == today %}
+                    <a
+                        href="{{ url_for(
+                            'start_attendance',
+                            schedule_id=class.schedule_id
+                        ) }}"
+                        class="class-action">
+                        Mark Attendance
+                    </a>
+                    {% else %}
+                    <span class="disabled-action">
+                        Scheduled on {{ class.day }}
+                    </span>
+                    {% endif %}
+
+                </div>
+
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+
+        <!-- NO CLASSES SCHEDULED -->
+
+        <div class="content-card teacher-empty">
+
+            <div class="teacher-empty-icon">
+                📅
+            </div>
+
+            <h2>
+                No Class Schedules
+            </h2>
+
+            <p>
+                You have not been assigned to any timetable classes yet.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

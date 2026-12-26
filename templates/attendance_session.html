@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Start Attendance | Smart Attendance</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+
+<body>
+
+<div class="dashboard-container">
+
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="logo">
+                SA
+            </div>
+
+            <div class="brand-text">
+
+                <h2>Smart Attendance</h2>
+
+                <span>Teacher Panel</span>
+
+            </div>
+
+        </div>
+
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('teacher_dashboard') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('teacher_classes') }}" class="active">
+                My Classes
+            </a>
+
+        </nav>
+
+
+        <a href="{{ url_for('teacher_logout') }}"
+           class="logout-link">
+            Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN -->
+
+    <main class="main-content">
+
+
+        <div class="page-header">
+
+            <div>
+
+                <h1>Start Attendance</h1>
+
+                <p>
+                    {{ schedule.course_code }}
+                    ·
+                    {{ schedule.course_name }}
+                </p>
+
+            </div>
+
+
+            <div class="admin-badge">
+                👨‍🏫 Teacher
+            </div>
+
+        </div>
+
+
+        <!-- CLASS INFORMATION -->
+
+        <div class="content-card attendance-info-card">
+
+            <div class="attendance-course">
+
+                <span class="course-code">
+                    {{ schedule.course_code }}
+                </span>
+
+                <h2>
+                    {{ schedule.course_name }}
+                </h2>
+
+            </div>
+
+
+            <div class="attendance-details">
+
+                <div>
+                    <span>Class</span>
+                    <strong>
+                        {{ schedule.year }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Semester</span>
+                    <strong>
+                        {{ schedule.semester }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Branch</span>
+                    <strong>
+                        {{ schedule.branch }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Time</span>
+                    <strong>
+                        {{ schedule.start_time }}
+                        -
+                        {{ schedule.end_time }}
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- TIME STATUS & BANNER -->
+        {% if in_window %}
+        <div class="open-window" style="margin-bottom: 20px;">
+            🟢 Attendance Window is Open ({{ attendance_start }} - {{ attendance_end }})
+        </div>
+        {% else %}
+        <div style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fbbf24; padding: 14px 18px; border-radius: 12px; margin-bottom: 24px; font-size: 15px; display: flex; align-items: center; gap: 12px;">
+            <span style="font-size: 24px;">⚡</span>
+            <div>
+                <strong>Manual Attendance Override Active:</strong> {{ window_status_message or "Outside automated window." }}
+                <div style="font-size: 13px; opacity: 0.85; margin-top: 3px;">
+                    Scheduled window: {{ attendance_start }} - {{ attendance_end }} | Current time: {{ current_time }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ATTENDANCE FORM -->
+        <div class="form-card attendance-start-card">
+
+            <div class="section-heading">
+                <h2>
+                    Start Attendance Session
+                </h2>
+                <p>
+                    Enter what you taught in today's class before starting face recognition.
+                </p>
+            </div>
+
+            <form
+                method="POST"
+                action="{{ url_for(
+                    'start_attendance',
+                    schedule_id=schedule.id
+                ) }}"
+            >
+
+                <div class="form-group">
+                    <label for="topic">
+                        Today's Topic / Description
+                    </label>
+                    <textarea
+                        id="topic"
+                        name="topic"
+                        placeholder="Example: Java Classes, Objects and Constructors"
+                        required
+                    ></textarea>
+                </div>
+
+                {% if error %}
+                <div class="error">
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                <div class="attendance-form-actions">
+                    <a
+                        href="{{ url_for('teacher_dashboard') }}"
+                        class="cancel-button"
+                    >
+                        Cancel
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="save-button"
+                    >
+                        Start Face Attendance →
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

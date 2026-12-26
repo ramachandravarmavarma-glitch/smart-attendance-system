@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | Smart Attendance</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+   <aside class="sidebar">
+
+    <!-- BRAND -->
+    <div class="brand">
+
+        <div class="logo">
+            SA
+        </div>
+
+        <div class="brand-text">
+            <h2>Smart Attendance</h2>
+            <span>Admin Panel</span>
+        </div>
+
+    </div>
+
+
+    <!-- NAVIGATION -->
+    <nav class="sidebar-nav">
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('students') }}"
+           class="{% if request.endpoint in ['students', 'add_student'] %}active{% endif %}">
+            Students
+        </a>
+
+        <a href="{{ url_for('teachers') }}"
+           class="{% if request.endpoint in ['teachers', 'add_teacher'] %}active{% endif %}">
+            Teachers
+        </a>
+
+        <a href="{{ url_for('courses') }}"
+           class="{% if request.endpoint == 'courses' %}active{% endif %}">
+            Courses
+        </a>
+
+        <a href="{{ url_for('schedule') }}"
+           class="{% if request.endpoint == 'schedule' %}active{% endif %}">
+            Timetable
+        </a>
+
+        <a href="{{ url_for('attendance_history') }}">
+            Attendance
+        </a>
+
+    </nav>
+
+
+    <!-- LOGOUT -->
+    <a href="{{ url_for('admin_logout') }}"
+       class="logout-link">
+        Logout
+    </a>
+
+</aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <header>
+
+            <div>
+                <h1>Dashboard</h1>
+                <p>Manage your attendance system</p>
+            </div>
+
+            <div class="admin-badge">
+                👤 {{ session["admin"] }}
+            </div>
+
+        </header>
+
+
+        <!-- STATISTICS -->
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <span>👨‍🎓</span>
+                <div>
+                    <p>Total Students</p>
+                    <h2>{{ students }}</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <span>👨‍🏫</span>
+                <div>
+                    <p>Total Teachers</p>
+                    <h2>{{ teachers }}</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <span>📚</span>
+                <div>
+                    <p>Total Courses</p>
+                    <h2>{{ courses }}</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <span>📋</span>
+                <div>
+                    <p>Today's Attendance</p>
+                    <h2>0</h2>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- QUICK ACTIONS -->
+
+        <section class="content-card">
+
+            <h2>Quick Actions</h2>
+
+            <div class="actions">
+
+                <a href="{{ url_for('add_student') }}"
+                class="top-button">
+                    ➕ Register Student
+                </a>
+
+                <button>👨‍🏫 Register Teacher</button>
+
+                <button>📚 Add Course</button>
+
+                <button>🗓️ Create Class</button>
+
+            </div>
+
+        </section>
+
+
+        <!-- SYSTEM STATUS -->
+
+        <section class="content-card">
+
+            <h2>System Overview</h2>
+
+            <div class="overview">
+
+                <div>
+                    <strong>Academic Structure</strong>
+                    <p>Configure years, semesters and branches.</p>
+                </div>
+
+                <div>
+                    <strong>Teacher Assignments</strong>
+                    <p>Assign teachers to courses and classes.</p>
+                </div>
+
+                <div>
+                    <strong>Attendance</strong>
+                    <p>Monitor and manage attendance records.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

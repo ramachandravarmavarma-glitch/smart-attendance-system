@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Attendance System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="landing-page">
+
+    <div class="landing-container">
+
+        <div class="landing-header">
+
+            <div class="landing-logo">
+                SA
+            </div>
+
+            <h1>Smart Attendance</h1>
+
+            <p>
+                Intelligent Attendance Management System
+            </p>
+
+        </div>
+
+
+        <div class="role-container">
+
+            <!-- ADMIN -->
+
+            <div class="role-card">
+
+                <div class="role-icon">
+                    👨‍💼
+                </div>
+
+                <h2>Admin</h2>
+
+                <p>
+                    Manage students, teachers, courses,
+                    classes and academic structure.
+                </p>
+
+                <a href="{{ url_for('admin_login') }}"
+                   class="role-button">
+                    Admin Login
+                </a>
+
+            </div>
+
+
+            <!-- TEACHER -->
+
+            <div class="role-card">
+
+                <div class="role-icon">
+                    👨‍🏫
+                </div>
+
+                <h2>Teacher</h2>
+
+                <p>
+                    Manage classes and mark attendance
+                    using facial recognition.
+                </p>
+
+                <a href="{{ url_for('teacher_login') }}" class="role-button">
+                    Login as Teacher
+                </a>
+
+            </div>
+
+
+            <!-- STUDENT -->
+
+            <div class="role-card">
+
+                <div class="role-icon">
+                    👨‍🎓
+                </div>
+
+                <h2>Student</h2>
+
+                <p>
+                    View your attendance percentage,
+                    history and course-wise records.
+                </p>
+
+                <a href="{{ url_for('student_login') }}"
+                   class="role-button">
+                    Student Login
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="landing-footer">
+
+            <span>🔒 Secure</span>
+            <span>•</span>
+            <span>📷 Face Recognition</span>
+            <span>•</span>
+            <span>📊 Smart Reports</span>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

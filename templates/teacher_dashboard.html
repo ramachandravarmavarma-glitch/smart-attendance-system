@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Teacher Dashboard | Smart Attendance</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+
+<body>
+
+<div class="dashboard-container">
+
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="logo">
+                SA
+            </div>
+
+            <div class="brand-text">
+
+                <h2>Smart Attendance</h2>
+
+                <span>Teacher Panel</span>
+
+            </div>
+
+        </div>
+
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('teacher_dashboard') }}"
+               class="active">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('teacher_classes') }}"
+               class="{% if request.endpoint == 'teacher_classes' %}active{% endif %}">
+                My Classes
+            </a>
+
+        </nav>
+
+
+        <a href="{{ url_for('teacher_logout') }}"
+           class="logout-link">
+            Logout
+        </a>
+
+    </aside>
+
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+
+        <!-- HEADER -->
+
+        <div class="page-header">
+
+            <div>
+
+                <h1>
+                    Welcome, {{ teacher_name }}
+                </h1>
+
+                <p>
+                    Today's teaching schedule and attendance.
+                </p>
+
+            </div>
+
+
+            <div class="admin-badge">
+
+                👨‍🏫 Teacher
+
+            </div>
+
+        </div>
+
+
+
+        <!-- TODAY -->
+
+        <div class="content-card teacher-date-card">
+
+            <div>
+
+                <h2>
+                    Today's Classes
+                </h2>
+
+                <p class="teacher-date">
+                    {{ today }}
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- CLASSES -->
+
+        {% if classes %}
+
+        <div class="teacher-class-grid">
+
+            {% for class in classes %}
+
+            <div class="teacher-class-card">
+
+
+                <div class="class-card-top">
+
+                    <div>
+
+                        <span class="course-code">
+                            {{ class.course_code }}
+                        </span>
+
+                        <h2>
+                            {{ class.course_name }}
+                        </h2>
+
+                    </div>
+
+                    <span class="class-time">
+                        {{ class.start_time }}
+                    </span>
+
+                </div>
+
+
+
+                <div class="class-details">
+
+                    <div>
+                        🎓
+                        {{ class.year }}
+                    </div>
+
+                    <div>
+                        📚
+                        {{ class.semester }}
+                    </div>
+
+                    <div>
+                        🏫
+                        {{ class.branch }}
+                    </div>
+
+                </div>
+
+
+
+                <div class="class-footer">
+
+                    <div>
+
+                        <span class="window-label">
+                            Attendance Window
+                        </span>
+
+                        <strong>
+                            Last {{ class.attendance_window }} minutes
+                        </strong>
+
+                    </div>
+
+                <a
+                    href="{{ url_for(
+                        'start_attendance',
+                        schedule_id=class.schedule_id
+                    ) }}"
+                    class="class-action">
+                    Mark Attendance
+                </a>
+
+                </div>
+
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+
+        <!-- NO CLASSES -->
+
+        <div class="content-card teacher-empty">
+
+            <div class="teacher-empty-icon">
+                📅
+            </div>
+
+            <h2>
+                No Classes Today
+            </h2>
+
+            <p>
+                You don't have any classes scheduled for {{ today }}.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

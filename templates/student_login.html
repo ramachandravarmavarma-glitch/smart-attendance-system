@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login | Smart Attendance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .login-card .back-link {
+            display: inline-block;
+            margin-top: 18px;
+            color: #94a3b8;
+            font-size: 13px;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .login-card .back-link:hover {
+            color: #60a5fa;
+        }
+        .login-card .helper-hint {
+            margin-top: 6px;
+            font-size: 12px;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-page">
+
+    <div class="login-card">
+
+        <div class="logo">
+            SA
+        </div>
+
+        <h1>Student Portal</h1>
+
+        <p class="subtitle">
+            Sign in to check your attendance, subject-wise statistics, and timetable.
+        </p>
+
+        {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST">
+
+            <label for="student_id">
+                Student ID / Roll Number
+            </label>
+            <input
+                type="text"
+                id="student_id"
+                name="student_id"
+                placeholder="e.g. 1336"
+                required
+                autocomplete="username"
+                autofocus
+            >
+
+            <label for="password">
+                Password
+            </label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter password"
+                autocomplete="current-password"
+            >
+            <p class="helper-hint">
+                Default password is your Student ID / Roll Number.
+            </p>
+
+            <button type="submit">
+                Login as Student
+            </button>
+
+        </form>
+
+        <div style="text-align: center;">
+            <a href="{{ url_for('home') }}" class="back-link">
+                ← Back to Home
+            </a>
+        </div>
+
+        <div class="default-login">
+            Smart Attendance System • Student Portal
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

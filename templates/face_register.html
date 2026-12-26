@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Face Registration | Smart Attendance</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+
+<body>
+
+<div class="dashboard-container">
+
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="logo">
+                SA
+            </div>
+
+            <div class="brand-text">
+
+                <h2>Smart Attendance</h2>
+
+                <span>Admin Panel</span>
+
+            </div>
+
+        </div>
+
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('admin_dashboard') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('students') }}"
+               class="active">
+                Students
+            </a>
+
+            <a href="{{ url_for('teachers') }}">
+                Teachers
+            </a>
+
+            <a href="{{ url_for('courses') }}">
+                Courses
+            </a>
+
+            <a href="{{ url_for('schedule') }}">
+                Timetable
+            </a>
+
+            <a href="{{ url_for('attendance_history') }}"
+               class="{% if request.endpoint == 'attendance_history' %}active{% endif %}">
+                Attendance
+            </a>
+
+        </nav>
+
+
+        <a href="{{ url_for('admin_logout') }}"
+           class="logout-link">
+
+            Logout
+
+        </a>
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ====================================================== -->
+
+    <main class="main-content">
+
+
+        <!-- PAGE HEADER -->
+
+        <div class="page-header">
+
+            <div>
+
+                <h1>
+                    Face Registration
+                </h1>
+
+                <p>
+                    Register face data for this student.
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             FACE REGISTRATION CARD
+        ================================================== -->
+
+        <div class="face-register-card">
+
+
+            <!-- STUDENT INFORMATION -->
+
+            <div class="student-face-info">
+
+                <h2>
+                    {{ student["name"] }}
+                </h2>
+
+                <p>
+
+                    Student ID:
+
+                    <strong>
+                        {{ student["student_id"] }}
+                    </strong>
+
+                </p>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 CAMERA
+            ================================================== -->
+
+            <div class="camera-container">
+
+                <video
+                    id="camera"
+                    autoplay
+                    playsinline
+                    muted>
+                </video>
+
+                <div class="face-guide">
+
+                    Position your face inside the frame
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 CAPTURE STATUS
+            ================================================== -->
+
+            <div class="capture-status">
+
+                <span id="captureCount">
+
+                    0 / 5 images captured
+
+                </span>
+
+
+                <div class="progress-container">
+
+                    <div
+                        id="progressBar"
+                        class="progress-bar">
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 CAPTURE BUTTON
+            ================================================== -->
+
+            <button
+                type="button"
+                id="captureBtn"
+                class="primary-btn"
+                disabled>
+
+                📷 Capture Face
+
+            </button>
+
+
+
+            <!-- =================================================
+                 MESSAGE
+            ================================================== -->
+
+            <p
+                id="message"
+                class="capture-message">
+
+                Starting camera...
+
+            </p>
+
+
+
+            <!-- =================================================
+                 BACK BUTTON
+            ================================================== -->
+
+            <a
+                href="{{ url_for('students') }}"
+                class="cancel-button">
+
+                ← Back to Students
+
+            </a>
+
+
+        </div>
+
+
+    </main>
+
+</div>
+
+
+
+<!-- =====================================================
+     HIDDEN CANVAS
+====================================================== -->
+
+<canvas
+    id="canvas"
+    style="display: none;">
+</canvas>
+
+
+
+<!-- =====================================================
+     JAVASCRIPT
+====================================================== -->
+
+<script>
+
+    /* =====================================================
+       ELEMENTS
+    ===================================================== */
+
+    const video =
+        document.getElementById("camera");
+
+    const canvas =
+        document.getElementById("canvas");
+
+    const captureBtn =
+        document.getElementById("captureBtn");
+
+    const countText =
+        document.getElementById("captureCount");
+
+    const progressBar =
+        document.getElementById("progressBar");
+
+    const message =
+        document.getElementById("message");
+
+
+    /* =====================================================
+       FLASK URLs
+    ===================================================== */
+
+    const uploadUrl =
+        "{{ url_for('register_face', student_id=student['id']) }}";
+
+    const studentsUrl =
+        "{{ url_for('students') }}";
+
+
+    /* =====================================================
+       VARIABLES
+    ===================================================== */
+
+    let captureCount = 0;
+
+    let cameraStream = null;
+
+    let isSaving = false;
+
+
+    /* =====================================================
+       UPDATE STATUS
+    ===================================================== */
+
+    function updateStatus(count) {
+
+        captureCount = Number(count);
+
+        if (captureCount < 0) {
+            captureCount = 0;
+        }
+
+        if (captureCount > 5) {
+            captureCount = 5;
+        }
+
+
+        /* Counter */
+
+        countText.textContent =
+            captureCount +
+            " / 5 images captured";
+
+
+        /* Progress */
+
+        progressBar.style.width =
+            (captureCount * 20) +
+            "%";
+
+    }
+
+
+    /* =====================================================
+       SHOW SUCCESS
+    ===================================================== */
+
+    function showSuccess(text) {
+
+        message.textContent =
+            "✅ " + text;
+
+        message.style.color =
+            "#22c55e";
+
+    }
+
+
+    /* =====================================================
+       SHOW ERROR
+    ===================================================== */
+
+    function showError(text) {
+
+        message.textContent =
+            "❌ " + text;
+
+        message.style.color =
+            "#ef4444";
+
+    }
+
+
+    /* =====================================================
+       START CAMERA
+    ===================================================== */
+
+    async function startCamera() {
+
+        try {
+
+            /* Browser support check */
+
+            if (
+                !navigator.mediaDevices ||
+                !navigator.mediaDevices.getUserMedia
+            ) {
+
+                throw new Error(
+                    "Camera is not supported by this browser."
+                );
+
+            }
+
+
+            message.textContent =
+                "Requesting camera access...";
+
+
+            /* Request webcam */
+
+            cameraStream =
+                await navigator.mediaDevices.getUserMedia({
+
+                    video: {
+                        width: {
+                            ideal: 640
+                        },
+
+                        height: {
+                            ideal: 480
+                        },
+
+                        facingMode: "user"
+                    },
+
+                    audio: false
+
+                });
+
+
+            /* Connect stream */
+
+            video.srcObject =
+                cameraStream;
+
+
+            /* Wait until video starts */
+
+            await video.play();
+
+
+            message.textContent =
+                "Camera ready. Position your face and capture 5 images.";
+
+            message.style.color =
+                "";
+
+
+            captureBtn.disabled =
+                false;
+
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Camera error:",
+                error
+            );
+
+
+            captureBtn.disabled =
+                true;
+
+
+            if (error.name === "NotAllowedError") {
+
+                showError(
+                    "Camera permission was denied. Please allow camera access in Chrome."
+                );
+
+            }
+
+            else if (error.name === "NotFoundError") {
+
+                showError(
+                    "No camera was found on this device."
+                );
+
+            }
+
+            else if (error.name === "NotReadableError") {
+
+                showError(
+                    "Camera is being used by another application."
+                );
+
+            }
+
+            else {
+
+                showError(
+                    "Unable to start camera: " +
+                    error.message
+                );
+
+            }
+
+        }
+
+    }
+
+
+    /* =====================================================
+       CAPTURE FACE
+    ===================================================== */
+
+    async function captureFace() {
+
+        /* Prevent double click */
+
+        if (isSaving) {
+            return;
+        }
+
+
+        /* Maximum 5 */
+
+        if (captureCount >= 5) {
+            return;
+        }
+
+
+        /* Check camera */
+
+        if (
+            !cameraStream ||
+            video.videoWidth === 0 ||
+            video.videoHeight === 0
+        ) {
+
+            showError(
+                "Camera is not ready. Please wait."
+            );
+
+            return;
+
+        }
+
+
+        isSaving = true;
+
+        captureBtn.disabled =
+            true;
+
+
+        message.textContent =
+            "Capturing image...";
+
+
+        try {
+
+            /* =================================================
+               SET CANVAS SIZE
+            ================================================== */
+
+            /* =================================================
+               SET OPTIMIZED CANVAS SIZE (MAX 640px)
+            ================================================== */
+
+            const maxDim = 640;
+            let targetW = video.videoWidth || 640;
+            let targetH = video.videoHeight || 480;
+
+            if (targetW > maxDim || targetH > maxDim) {
+                const scale = Math.min(maxDim / targetW, maxDim / targetH);
+                targetW = Math.round(targetW * scale);
+                targetH = Math.round(targetH * scale);
+            }
+
+            canvas.width = targetW;
+            canvas.height = targetH;
+
+
+            /* =================================================
+               DRAW CURRENT VIDEO FRAME
+            ================================================== */
+
+            const context =
+                canvas.getContext("2d");
+
+
+            context.drawImage(
+                video,
+                0,
+                0,
+                targetW,
+                targetH
+            );
+
+
+            /* =================================================
+               CONVERT TO JPEG (OPTIMIZED 0.85 QUALITY)
+            ================================================== */
+
+            const blob =
+                await new Promise(
+                    function(resolve) {
+
+                        canvas.toBlob(
+                            resolve,
+                            "image/jpeg",
+                            0.85
+                        );
+
+                    }
+                );
+
+
+            if (!blob) {
+
+                throw new Error(
+                    "Could not create image."
+                );
+
+            }
+
+
+            console.log(
+                "Image captured:",
+                blob.size,
+                "bytes"
+            );
+
+
+            /* =================================================
+               FORM DATA
+            ================================================== */
+
+            const formData =
+                new FormData();
+
+
+            formData.append(
+                "image",
+                blob,
+                "face.jpg"
+            );
+
+            formData.append(
+                "is_first",
+                captureCount === 0 ? "1" : "0"
+            );
+
+
+            /* =================================================
+               SEND TO FLASK
+            ================================================= */
+
+            if (captureCount === 4) {
+                message.textContent =
+                    "⚡ Finalizing face registration profile...";
+            } else {
+                message.textContent =
+                    "⚡ Processing image " + (captureCount + 1) + " of 5...";
+            }
+
+
+            const response =
+                await fetch(
+                    uploadUrl,
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+
+            /* =================================================
+               READ SERVER RESPONSE
+            ================================================= */
+
+            const responseText =
+                await response.text();
+
+
+            console.log(
+                "Server status:",
+                response.status
+            );
+
+            console.log(
+                "Server response:",
+                responseText
+            );
+
+
+            let result;
+
+
+            try {
+
+                result =
+                    JSON.parse(responseText);
+
+            }
+
+            catch (jsonError) {
+
+                throw new Error(
+                    "Server returned an invalid response."
+                );
+
+            }
+
+
+            /* =================================================
+               SERVER ERROR
+            ================================================= */
+
+            if (!response.ok) {
+
+                throw new Error(
+                    result.message ||
+                    "Server rejected the image."
+                );
+
+            }
+
+
+            /* =================================================
+               APPLICATION ERROR
+            ================================================= */
+
+            if (!result.success) {
+
+                throw new Error(
+                    result.message ||
+                    "Image could not be saved."
+                );
+
+            }
+
+
+            /* =================================================
+               UPDATE COUNT
+            ================================================= */
+
+            updateStatus(
+                result.count
+            );
+
+
+            /* =================================================
+               REGISTRATION COMPLETED
+            ================================================= */
+
+            if (
+                result.complete === true
+            ) {
+
+                showSuccess(
+                    "Face registration completed successfully!"
+                );
+
+
+                captureBtn.disabled =
+                    true;
+
+
+                captureBtn.textContent =
+                    "✓ Registration Complete";
+
+
+                /* Stop camera */
+
+                stopCamera();
+
+
+                /* Return to students */
+
+                setTimeout(
+                    function() {
+
+                        window.location.href =
+                            studentsUrl;
+
+                    },
+                    1800
+                );
+
+
+                return;
+
+            }
+
+
+            /* =================================================
+               MORE IMAGES REQUIRED
+            ================================================= */
+
+            showSuccess(
+                "Image " +
+                captureCount +
+                "/5 captured successfully."
+            );
+
+
+            if (captureCount < 5) {
+
+                message.textContent =
+                    "✅ Image " +
+                    captureCount +
+                    "/5 captured. Change your face angle slightly and capture again.";
+
+                captureBtn.disabled =
+                    false;
+
+            }
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Capture error:",
+                error
+            );
+
+
+            showError(
+                error.message ||
+                "Error saving image."
+            );
+
+
+            captureBtn.disabled =
+                false;
+
+        }
+
+        finally {
+
+            isSaving =
+                false;
+
+        }
+
+    }
+
+
+    /* =====================================================
+       STOP CAMERA
+    ===================================================== */
+
+    function stopCamera() {
+
+        if (!cameraStream) {
+            return;
+        }
+
+
+        cameraStream
+            .getTracks()
+            .forEach(
+                function(track) {
+
+                    track.stop();
+
+                }
+            );
+
+
+        cameraStream = null;
+
+        video.srcObject =
+            null;
+
+    }
+
+
+    /* =====================================================
+       BUTTON CLICK
+    ===================================================== */
+
+    captureBtn.addEventListener(
+        "click",
+        captureFace
+    );
+
+
+    /* =====================================================
+       CLEANUP
+    ===================================================== */
+
+    window.addEventListener(
+        "beforeunload",
+        function() {
+
+            stopCamera();
+
+        }
+    );
+
+
+    /* =====================================================
+       START APPLICATION
+    ===================================================== */
+
+    updateStatus(0);
+
+    captureBtn.disabled =
+        true;
+
+    startCamera();
+
+</script>
+
+
+</body>
+
+</html>

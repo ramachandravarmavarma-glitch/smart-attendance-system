@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Students | Smart Attendance</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+
+<body>
+
+<div class="dashboard-container">
+
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside class="sidebar">
+
+
+        <!-- BRAND -->
+
+        <div class="brand">
+
+            <div class="logo">
+                SA
+            </div>
+
+            <div class="brand-text">
+
+                <h2>
+                    Smart Attendance
+                </h2>
+
+                <span>
+                    Admin Panel
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- NAVIGATION -->
+
+        <nav class="sidebar-nav">
+
+            <a
+                href="{{ url_for('admin_dashboard') }}"
+                class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+                Dashboard
+            </a>
+
+
+            <a
+                href="{{ url_for('students') }}"
+                class="{% if request.endpoint in ['students', 'add_student', 'register_face'] %}active{% endif %}">
+                Students
+            </a>
+
+
+            <a
+                href="{{ url_for('teachers') }}"
+                class="{% if request.endpoint in ['teachers', 'add_teacher'] %}active{% endif %}">
+                Teachers
+            </a>
+
+
+            <a
+                href="{{ url_for('courses') }}"
+                class="{% if request.endpoint == 'courses' %}active{% endif %}">
+                Courses
+            </a>
+
+
+            <a
+                href="{{ url_for('schedule') }}"
+                class="{% if request.endpoint == 'schedule' %}active{% endif %}">
+                Timetable
+            </a>
+
+
+            <a href="{{ url_for('attendance_history') }}"
+               class="{% if request.endpoint == 'attendance_history' %}active{% endif %}">
+                Attendance
+            </a>
+
+        </nav>
+
+
+        <!-- LOGOUT -->
+
+        <a
+            href="{{ url_for('admin_logout') }}"
+            class="logout-link">
+
+            Logout
+
+        </a>
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ====================================================== -->
+
+    <main class="main-content">
+
+
+        <!-- PAGE HEADER -->
+
+        <div class="page-header">
+
+            <div>
+
+                <h1>
+                    Students
+                </h1>
+
+                <p>
+                    Manage registered students and their face data.
+                </p>
+
+            </div>
+
+
+            <a
+                href="{{ url_for('add_student') }}"
+                class="top-button">
+
+                + Add Student
+
+            </a>
+
+        </div>
+
+
+
+        <!-- =================================================
+             STUDENT REGISTRY
+        ================================================== -->
+
+        <section class="table-card">
+
+
+            <!-- TABLE HEADER -->
+
+            <div class="table-header">
+
+                <div>
+
+                    <h2>
+                        Student Registry
+                    </h2>
+
+                    <p class="table-subtext">
+                        Register students and manage face recognition data.
+                    </p>
+
+                </div>
+
+
+                <input
+                    type="text"
+                    id="studentSearch"
+                    placeholder="Search student..."
+                    onkeyup="searchStudents()"
+                >
+
+            </div>
+
+
+
+            <!-- TABLE -->
+
+            <div class="table-container">
+
+                <table id="studentTable">
+
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Student ID
+                            </th>
+
+                            <th>
+                                Name
+                            </th>
+
+                            <th>
+                                Year
+                            </th>
+
+                            <th>
+                                Semester
+                            </th>
+
+                            <th>
+                                Branch
+                            </th>
+
+                            <th>
+                                Division
+                            </th>
+
+                            <th>
+                                Face Status
+                            </th>
+
+                            <th>
+                                Action
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+
+                    <tbody>
+
+
+                    {% for student in students %}
+
+
+                        <tr>
+
+
+                            <!-- STUDENT ID -->
+
+                            <td>
+
+                                <strong>
+                                    {{ student["student_id"] }}
+                                </strong>
+
+                            </td>
+
+
+
+                            <!-- NAME -->
+
+                            <td>
+
+                                {{ student["name"] }}
+
+                            </td>
+
+
+
+                            <!-- YEAR -->
+
+                            <td>
+
+                                {{ student["year"] }}
+
+                            </td>
+
+
+
+                            <!-- SEMESTER -->
+
+                            <td>
+
+                                {{ student["semester"] }}
+
+                            </td>
+
+
+
+                            <!-- BRANCH -->
+
+                            <td>
+
+                                {{ student["branch"] }}
+
+                            </td>
+
+
+
+                            <!-- DIVISION -->
+
+                            <td>
+
+                                {{ student["division"] or "-" }}
+
+                            </td>
+
+
+
+                            <!-- FACE STATUS -->
+
+                            <td>
+
+                                {% if student["face_registered"] %}
+
+
+                                    <span class="status present">
+
+                                        Registered
+
+                                    </span>
+
+
+                                {% else %}
+
+
+                                    <span class="status pending">
+
+                                        Pending
+
+                                    </span>
+
+
+                                {% endif %}
+
+                            </td>
+
+
+
+                            <!-- ACTION -->
+
+                            <td>
+
+
+                                {% if student["face_registered"] %}
+
+
+                                    <a
+                                        href="{{ url_for(
+                                            'register_face',
+                                            student_id=student.id
+                                        ) }}"
+                                        class="small-action">
+
+                                        Recapture
+
+                                    </a>
+
+
+                                {% else %}
+
+
+                                    <a
+                                        href="{{ url_for(
+                                            'register_face',
+                                            student_id=student.id
+                                        ) }}"
+                                        class="small-action">
+
+                                        Register Face
+
+                                    </a>
+
+
+                                {% endif %}
+
+
+                            </td>
+
+
+                        </tr>
+
+
+                    {% else %}
+
+
+                        <!-- EMPTY -->
+
+                        <tr>
+
+                            <td
+                                colspan="8"
+                                class="empty">
+
+                                No students registered yet.
+
+                            </td>
+
+                        </tr>
+
+
+                    {% endfor %}
+
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+</div>
+
+
+
+<!-- =====================================================
+     SEARCH SCRIPT
+====================================================== -->
+
+<script>
+
+function searchStudents() {
+
+    const input =
+        document
+            .getElementById("studentSearch")
+            .value
+            .toLowerCase()
+            .trim();
+
+
+    const rows =
+        document.querySelectorAll(
+            "#studentTable tbody tr"
+        );
+
+
+    rows.forEach(row => {
+
+        const text =
+            row.innerText.toLowerCase();
+
+
+        if (text.includes(input)) {
+
+            row.style.display = "";
+
+        } else {
+
+            row.style.display = "none";
+
+        }
+
+    });
+
+}
+
+</script>
+
+
+</body>
+
+</html>

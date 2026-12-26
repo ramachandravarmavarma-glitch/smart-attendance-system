@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Add Teacher | Smart Attendance</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+    <!-- BRAND -->
+    <div class="brand">
+
+        <div class="logo">
+            SA
+        </div>
+
+        <div class="brand-text">
+            <h2>Smart Attendance</h2>
+            <span>Admin Panel</span>
+        </div>
+
+    </div>
+
+
+    <!-- NAVIGATION -->
+    <nav class="sidebar-nav">
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('students') }}"
+           class="{% if request.endpoint in ['students', 'add_student'] %}active{% endif %}">
+            Students
+        </a>
+
+        <a href="{{ url_for('teachers') }}"
+           class="{% if request.endpoint in ['teachers', 'add_teacher'] %}active{% endif %}">
+            Teachers
+        </a>
+
+        <a href="{{ url_for('courses') }}"
+           class="{% if request.endpoint == 'courses' %}active{% endif %}">
+            Courses
+        </a>
+
+        <a href="{{ url_for('schedule') }}"
+           class="{% if request.endpoint == 'schedule' %}active{% endif %}">
+            Timetable
+        </a>
+
+        <a href="{{ url_for('attendance_history') }}"
+           class="{% if request.endpoint == 'attendance_history' %}active{% endif %}">
+            Attendance
+        </a>
+
+    </nav>
+
+
+    <!-- LOGOUT -->
+    <a href="{{ url_for('admin_logout') }}"
+       class="logout-link">
+        Logout
+    </a>
+
+</aside>
+
+
+    <main class="main">
+
+        <header>
+
+            <div>
+
+                <h1>Register Teacher</h1>
+
+                <p>
+                    Create a teacher account
+                </p>
+
+            </div>
+
+        </header>
+
+
+        <section class="form-card">
+
+            {% if error %}
+
+            <div class="error">
+                {{ error }}
+            </div>
+
+            {% endif %}
+
+
+            <form method="POST">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label>
+                            Teacher ID
+                        </label>
+
+                        <input
+                            type="text"
+                            name="teacher_id"
+                            placeholder="e.g. T001"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Teacher Name
+                        </label>
+
+                        <input
+                            type="text"
+                            name="name"
+                            placeholder="Full name"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Username
+                        </label>
+
+                        <input
+                            type="text"
+                            name="username"
+                            placeholder="Login username"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Password
+                        </label>
+
+                        <input
+                            type="password"
+                            name="password"
+                            placeholder="Login password"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="face-section">
+
+                    <div class="face-icon">
+                        👨‍🏫
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Teacher Account
+                        </h3>
+
+                        <p>
+                            Course and class assignments will
+                            be configured in the next step.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <a
+                        href="{{ url_for('teachers') }}"
+                        class="cancel-button">
+                        Cancel
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="save-button">
+                        Save Teacher
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>
